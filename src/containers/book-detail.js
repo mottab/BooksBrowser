@@ -1,25 +1,31 @@
-import React, { Component } from 'react';
-import { connect } from 'react-redux';
+import { useSelector } from 'react-redux';
 
-class BookDetail extends Component {
-  render() {
-    if(!this.props.book) {
-      return <div>Start a Book to get started!</div>;
-    }
-    return(
-      <div>
-      <h3>Details for:</h3>
-      <div>Title: {this.props.book.title}</div>
-      <div>Pages: {this.props.book.pages}</div>
+/**
+ * BookDetail component displays details of the selected book
+ * @returns {JSX.Element} Details of the currently selected book
+ */
+const BookDetail = () => {
+  const book = useSelector(state => state.activeBook);
+
+  if (!book) {
+    return (
+      <div role="status" aria-live="polite">
+        Select a Book to get started!
       </div>
     );
   }
-}
 
-function mapStateToProps(state) {
-  return {
-    book: state.activeBook
-  };
-}
+  return (
+    <div role="region" aria-label="Book details">
+      <h3>Details for:</h3>
+      <div>
+        <strong>Title:</strong> {book.title}
+      </div>
+      <div>
+        <strong>Pages:</strong> {book.pages}
+      </div>
+    </div>
+  );
+};
 
-export default connect(mapStateToProps)(BookDetail);
+export default BookDetail;
