@@ -1,40 +1,46 @@
-import React, { Component } from 'react';
-import { connect } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { selectBook } from '../actions/index';
-import { bindActionCreators } from 'redux';
 
-class BookList extends Component {
+/**
+ * BookList component displays a list of available books
+ * @returns {JSX.Element} A list of books that can be selected
+ */
+const BookList = () => {
+  const books = useSelector(state => state.books);
+  const dispatch = useDispatch();
 
-  renderList() {
-    return this.props.books.map((book) => {
-      return(
+  /**
+   * Renders the list of books
+   * @returns {JSX.Element[]} Array of list items for each book
+   */
+  const renderList = () => {
+    return books.map((book) => {
+      return (
         <li
           key={book.title}
-          onClick={() => this.props.selectBook(book)}
-          className="list-group-item">
+          onClick={() => dispatch(selectBook(book))}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              dispatch(selectBook(book));
+            }
+          }}
+          className="list-group-item"
+          role="button"
+          tabIndex={0}
+          aria-label={`Select ${book.title}`}
+        >
           {book.title}
         </li>
       );
     });
-  }
-
-  render() {
-    return(
-      <ul className="list-group col-md-4">
-        {this.renderList()}
-      </ul>
-    );
-  }
-}
-
-function mapStateToProps(state) {
-  return {
-    books: state.books
   };
-}
 
-function mapDispatchToProps(dispatch) {
-  return bindActionCreators({selectBook: selectBook}, dispatch);
-}
+  return (
+    <ul className="list-group col-md-4" role="list">
+      {renderList()}
+    </ul>
+  );
+};
 
-export default connect(mapStateToProps, mapDispatchToProps)(BookList);
+export default BookList;
