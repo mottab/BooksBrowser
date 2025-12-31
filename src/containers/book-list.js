@@ -1,40 +1,66 @@
-import React, { Component } from 'react';
-import { connect } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { selectBook } from '../actions/index';
-import { bindActionCreators } from 'redux';
 
-class BookList extends Component {
+/**
+ * BookList component - displays a list of books
+ * Uses Redux hooks (useSelector, useDispatch) instead of connect HOC
+ */
+const BookList = () => {
+  // Get books from Redux store
+  const books = useSelector((state) => state.books || []);
+  const dispatch = useDispatch();
 
-  renderList() {
-    return this.props.books.map((book) => {
-      return(
+  /**
+   * Handles book selection
+   * @param {Object} book - The selected book object
+   */
+  const handleSelectBook = (book) => {
+    try {
+      dispatch(selectBook(book));
+    } catch (error) {
+      console.error('Error selecting book:', error);
+    }
+  };
+
+  /**
+   * Renders the list of books
+   * @returns {Array} Array of list item elements
+   */
+  const renderList = () => {
+    if (!Array.isArray(books) || books.length === 0) {
+      return <li className="list-group-item">No books available</li>;
+    }
+
+    return books.map((book) => {
+      if (!book || !book.title) {
+        return null;
+      }
+
+      return (
         <li
           key={book.title}
-          onClick={() => this.props.selectBook(book)}
-          className="list-group-item">
+          onClick={() => handleSelectBook(book)}
+          onKeyPress={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              handleSelectBook(book);
+            }
+          }}
+          className="list-group-item"
+          role="button"
+          tabIndex={0}
+          aria-label={`Select book: ${book.title}`}
+        >
           {book.title}
         </li>
       );
     });
-  }
-
-  render() {
-    return(
-      <ul className="list-group col-md-4">
-        {this.renderList()}
-      </ul>
-    );
-  }
-}
-
-function mapStateToProps(state) {
-  return {
-    books: state.books
   };
-}
 
-function mapDispatchToProps(dispatch) {
-  return bindActionCreators({selectBook: selectBook}, dispatch);
-}
+  return (
+    <ul className="list-group col-md-4" role="list" aria-label="Book list">
+      {renderList()}
+    </ul>
+  );
+};
 
-export default connect(mapStateToProps, mapDispatchToProps)(BookList);
+export default BookList;
