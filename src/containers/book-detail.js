@@ -1,25 +1,39 @@
-import React, { Component } from 'react';
-import { connect } from 'react-redux';
+import { useSelector } from 'react-redux';
 
-class BookDetail extends Component {
-  render() {
-    if(!this.props.book) {
-      return <div>Start a Book to get started!</div>;
-    }
-    return(
-      <div>
-      <h3>Details for:</h3>
-      <div>Title: {this.props.book.title}</div>
-      <div>Pages: {this.props.book.pages}</div>
+/**
+ * BookDetail component - displays details of the selected book
+ * Uses Redux hooks (useSelector) instead of connect HOC
+ */
+const BookDetail = () => {
+  // Get active book from Redux store with null check
+  const book = useSelector((state) => state?.activeBook);
+
+  // Show message if no book is selected
+  if (!book) {
+    return (
+      <div className="col-md-8" role="region" aria-label="Book details">
+        <div className="alert alert-info">
+          Select a book to get started!
+        </div>
       </div>
     );
   }
-}
 
-function mapStateToProps(state) {
-  return {
-    book: state.activeBook
-  };
-}
+  // Safely access book properties with fallback values
+  const title = book.title || 'Unknown Title';
+  const pages = book.pages !== undefined && book.pages !== null ? book.pages : 'N/A';
 
-export default connect(mapStateToProps)(BookDetail);
+  return (
+    <div className="col-md-8" role="region" aria-label="Book details">
+      <h3>Details for:</h3>
+      <div>
+        <strong>Title:</strong> {title}
+      </div>
+      <div>
+        <strong>Pages:</strong> {pages}
+      </div>
+    </div>
+  );
+};
+
+export default BookDetail;

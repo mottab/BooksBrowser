@@ -1,14 +1,17 @@
-import React, { Component } from 'react';
 import BookList from '../containers/book-list';
 import BookDetail from '../containers/book-detail';
 
-export default class App extends Component {
-  render() {
-    return (
-      <div>
-        <BookList />
-        <BookDetail />
-      </div>
-    );
-  }
-}
+/**
+ * Main App component
+ * Displays the book list and book detail components
+ */
+const App = () => {
+  return (
+    <div>
+      <BookList />
+      <BookDetail />
+    </div>
+  );
+};
+
+export default App;
